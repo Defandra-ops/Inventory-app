@@ -5,8 +5,8 @@
         <div class="flex items-center gap-4">
           
           <div>
-            <p class="text-xs uppercase tracking-[0.35em] text-slate-500"></p>
-            <h1 :class="headingTextClass" class="text-2xl font-semibold">Payment Admin</h1>
+            <p class="text-xs uppercase tracking-[0.35em] text-slate-500">Warehouse + Finance</p>
+            <h1 :class="headingTextClass" class="text-2xl font-semibold">Inventory & Money Manager</h1>
           </div>
         </div>
 
@@ -44,7 +44,7 @@
           </button>
           <div :class="badgeClass">
             <span class="h-8 w-8 rounded-full bg-slate-700"></span>
-            Hello, Franklin
+            Hello, Denki
           </div>
         </div>
       </div>
@@ -57,8 +57,8 @@
             <span>•</span>
             Payment Admin
           </div> -->
-          <h2 :class="headingTextClass" class="text-2xl font-semibold">Dashboard</h2>
-          <p :class="subTextClass" class="mt-2 text-sm">Your money management cockpit.</p>
+          <h2 :class="headingTextClass" class="text-2xl font-semibold">Warehouse & Finance</h2>
+          <p :class="subTextClass" class="mt-2 text-sm">Manage inventory and money in one unified cockpit.</p>
         </div>
 
         <nav :class="['space-y-2 text-sm', navTextClass]">
@@ -72,6 +72,14 @@
           </router-link>
 
           <router-link
+            to="/inventory"
+            :class="navLinkClass"
+            :active-class="activeLinkClass"
+          >
+            <i class="fa-solid fa-warehouse"></i>
+            <span>Inventory</span>
+          </router-link>
+          <router-link
             to="/wallet"
             :class="navLinkClass"
             :active-class="activeLinkClass"
@@ -80,12 +88,20 @@
             <span>My Wallet</span>
           </router-link>
           <router-link
-            to="/invoices"
+            to="/accounts"
             :class="navLinkClass"
             :active-class="activeLinkClass"
           >
-            <i class="fa-solid fa-file-lines"></i>
-            <span>Invoices</span>
+            <i class="fa-solid fa-building-columns"></i>
+            <span>Accounts</span>
+          </router-link>
+          <router-link
+            to="/transactions"
+            :class="navLinkClass"
+            :active-class="activeLinkClass"
+          >
+            <i class="fa-solid fa-exchange-alt"></i>
+            <span>Transactions</span>
           </router-link>
           <router-link
             to="/cards"
@@ -135,7 +151,7 @@ import { ref, onMounted, computed } from 'vue';
 const openMenu = ref('transactions');
 const theme = ref('dark');
 
-const themeClass = computed(() => (theme.value === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-slate-100 text-slate-900'));
+const themeClass = computed(() => (theme.value === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-teal-50 text-slate-900'));
 
 const asideClass = computed(() =>
   theme.value === 'dark'
@@ -152,7 +168,7 @@ const surfaceClass = computed(() =>
 const mainClass = computed(() =>
   theme.value === 'dark'
     ? 'flex-1 p-6 bg-slate-900 text-slate-100'
-    : 'flex-1 p-6 bg-slate-100 text-slate-900'
+    : 'flex-1 p-6 bg-teal-50 text-slate-900'
 );
 
 const navLinkClass = computed(() =>
@@ -202,7 +218,7 @@ const inputClass = computed(() =>
 const badgeClass = computed(() =>
   theme.value === 'dark'
     ? 'flex items-center gap-3 rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white'
-    : 'flex items-center gap-3 rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-900'
+    : 'flex items-center gap-3 rounded-full bg-teal-100 px-4 py-2 text-sm font-semibold text-slate-900'
 );
 
 const subTextClass = computed(() =>

@@ -1,6 +1,6 @@
 <template>
   <div class="card-surface p-6 rounded-3xl shadow-lg">
-    <h3 class="text-lg font-semibold text-gray-700 mb-4">Monthly Sales</h3>
+    <h3 class="text-lg font-semibold">Monthly Sales</h3>
     <Line v-if="chartData.labels" :data="chartData" :options="chartOptions" />
     <div v-else class="text-center text-gray-500 py-8">Loading chart...</div>
   </div>

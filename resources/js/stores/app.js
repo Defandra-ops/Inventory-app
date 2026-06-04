@@ -51,6 +51,34 @@ export const useAppStore = defineStore('app', () => {
     }
   };
 
+  // Update product
+  const updateProduct = async (id, data) => {
+    try {
+      const response = await axios.put(`${API_URL}/products/${id}`, data);
+      // update local list
+      const idx = products.value.findIndex((p) => p.id === id);
+      if (idx !== -1) products.value[idx] = response.data;
+      error.value = null;
+      return response.data;
+    } catch (err) {
+      error.value = err.message;
+      throw err;
+    }
+  };
+
+  // Delete product
+  const deleteProduct = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/products/${id}`);
+      products.value = products.value.filter((p) => p.id !== id);
+      error.value = null;
+      return true;
+    } catch (err) {
+      error.value = err.message;
+      throw err;
+    }
+  };
+
   // Create account
   const createAccount = async (data) => {
     try {
@@ -86,6 +114,8 @@ export const useAppStore = defineStore('app', () => {
     fetchProducts,
     fetchAccounts,
     createProduct,
+    updateProduct,
+    deleteProduct,
     createAccount,
     addTransaction,
   };

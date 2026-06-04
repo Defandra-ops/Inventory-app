@@ -14,6 +14,7 @@ class Product extends Model
         'sku',
         'price',
         'quantity',
+        'image',
     ];
 
     public function inventories()

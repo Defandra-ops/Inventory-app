@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -25,7 +26,13 @@ class ProductController extends Controller
             'sku' => 'nullable|string',
             'price' => 'required|numeric',
             'quantity' => 'required|integer',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
         ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('products', 'public');
+            $data['image'] = basename($path);
+        }
 
         $product = Product::create($data);
 
@@ -39,7 +46,13 @@ class ProductController extends Controller
             'sku' => 'sometimes|nullable|string',
             'price' => 'sometimes|numeric',
             'quantity' => 'sometimes|integer',
+            'image' => 'sometimes|nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
         ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('products', 'public');
+            $data['image'] = basename($path);
+        }
 
         $product->update($data);
 

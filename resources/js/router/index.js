@@ -18,6 +18,7 @@ const routes = [
   { path: '/transactions', component: Transactions, name: 'transactions' },
   { path: '/charts', component: Charts, name: 'charts' },
   { path: '/settings', component: Settings, name: 'settings' },
+  { path: '/inventory', component: Products, name: 'inventory' },
   { path: '/products', component: Products },
   { path: '/accounts', component: Accounts },
 ];

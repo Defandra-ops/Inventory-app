@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex justify-between items-center mb-6">
-      <h2 class="text-3xl font-bold text-gray-800">Accounts</h2>
+      <h2 class="text-3xl font-bold text-gray-800">Finance Accounts</h2>
       <button @click="showForm = !showForm" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
         Add Account
       </button>

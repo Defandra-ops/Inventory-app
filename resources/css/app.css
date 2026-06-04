@@ -12,31 +12,31 @@
 
 @layer base {
   :root {
-    --card-surface-bg: #eff6ff;
-    --card-surface-border: #bfdbfe;
-    --card-surface-text: #0f172a;
+    --card-surface-bg: #ffffff;
+    --card-surface-border: #fde68a; /* warm yellow border */
+    --card-surface-text: #0f172a; /* dark text */
 
-    --card-surface-soft-bg: #ecfdf5;
-    --card-surface-soft-border: #ffffff;
+    --card-surface-soft-bg: #fff7ed; /* soft peach */
+    --card-surface-soft-border: #fca5a5; /* pink border */
     --card-surface-soft-text: #0f172a;
 
-    --card-surface-accent-bg: #e0f2fe;
-    --card-surface-accent-border: #7dd3fc;
-    --card-surface-accent-text: #0369a1;
+    --card-surface-accent-bg: #ecfeff; /* mint-cyan */
+    --card-surface-accent-border: #34d399; /* green */
+    --card-surface-accent-text: #065f46;
   }
 
   .dark {
-    --card-surface-bg: rgba(255, 255, 255, 1);
-    --card-surface-border: rgba(56, 189, 248, 0.45);
-    --card-surface-text: #f8fafc;
+    --card-surface-bg: #06283D; /* deep navy-blue for high contrast */
+    --card-surface-border: #38BDF8; /* bright cyan border for contrast */
+    --card-surface-text: #F8FAFC;
 
-    --card-surface-soft-bg: rgba(14, 74, 120, 0.72);
-    --card-surface-soft-border: rgba(125, 211, 252, 0.45);
-    --card-surface-soft-text: #f8fafc;
+    --card-surface-soft-bg: #0B3A55; /* slightly lighter navy */
+    --card-surface-soft-border: #60A5FA; /* softer blue border */
+    --card-surface-soft-text: #F8FAFC;
 
-    --card-surface-accent-bg: rgba(6, 95, 70, 0.7);
-    --card-surface-accent-border: rgba(34, 197, 94, 0.6);
-    --card-surface-accent-text: #ecfccb;
+    --card-surface-accent-bg: #0369A1; /* vivid blue accent */
+    --card-surface-accent-border: #7DD3FC;
+    --card-surface-accent-text: #ECFCCB;
   }
 }
 
