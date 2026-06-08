@@ -116,11 +116,23 @@
 
 <script setup>
 import { useAppStore } from '../../stores/app';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import SalesChart from '../charts/SalesChart.vue';
 import ProductStockChart from '../charts/ProductStockChart.vue';
 
 const store = useAppStore();
+let refreshTimeout = null;
+
+const refreshDashboard = async () => {
+  await store.fetchDashboard(true);
+};
+
+const scheduleRefresh = () => {
+  refreshTimeout = setTimeout(async () => {
+    await refreshDashboard();
+    scheduleRefresh();
+  }, 5000);
+};
 
 const totalStock = computed(() =>
   store.products.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
@@ -139,7 +151,11 @@ const lowStockCount = computed(() =>
 const recentProducts = computed(() => store.products.slice(-3).reverse());
 
 onMounted(async () => {
-  await store.fetchProducts();
-  await store.fetchAccounts();
+  await refreshDashboard();
+  scheduleRefresh();
+});
+
+onUnmounted(() => {
+  if (refreshTimeout) clearTimeout(refreshTimeout);
 });
 </script>

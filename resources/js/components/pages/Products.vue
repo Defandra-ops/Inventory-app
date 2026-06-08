@@ -28,8 +28,14 @@
         </div>
         <div>
           <label class="block text-sm font-semibold">Image</label>
-          <input @change="onImageChange" type="file" accept="image/*" class="w-full text-sm text-slate-900 dark:text-slate-100" />
-          <p v-if="form.imageName" class="mt-2 text-xs text-slate-500 dark:text-slate-400">Current file: {{ form.imageName }}</p>
+          <div class="flex gap-2 items-center">
+            <input @change="onImageChange" type="file" accept="image/*" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 dark:border-slate-600" />
+            <button v-if="imagePreview || form.imageName" type="button" @click="openFormImagePreview" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded whitespace-nowrap flex items-center gap-2">
+              <i class="fa-solid fa-image"></i>
+              Preview
+            </button>
+          </div>
+          <p v-if="form.imageName" class="mt-2 text-xs text-slate-500 dark:text-slate-400">File: {{ form.imageName }}</p>
         </div>
         <div class="flex gap-2">
           <button type="submit" class="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-4 py-2 rounded">{{ editingId ? 'Update' : 'Save' }}</button>
@@ -57,7 +63,16 @@
           <tr v-for="product in store.products" :key="product.id" class="border-t bg-white dark:bg-slate-900 even:bg-slate-50 dark:even:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">{{ product.name }}</td>
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">{{ product.sku || '-' }}</td>
-            <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">{{ product.image || '-' }}</td>
+            <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">
+              <button v-if="product.image" 
+                   type="button"
+                   @click="openImagePreview(`/storage/products/${product.image}`)"
+                   class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-xs flex items-center gap-1">
+                <i class="fa-solid fa-image"></i>
+                View
+              </button>
+              <span v-else>-</span>
+            </td>
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">${{ product.price }}</td>
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white flex items-center justify-between">
               <div>
@@ -79,6 +94,16 @@
     <div v-else class="card-surface text-slate-900 dark:text-white p-6 rounded-3xl shadow-lg text-center">
       No products yet. Add one to get started!
     </div>
+
+    <!-- Image Preview Modal -->
+    <div v-if="selectedImage" @click="closeImagePreview" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+      <div @click.stop class="relative bg-white dark:bg-slate-900 rounded-lg shadow-2xl max-w-2xl max-h-96">
+        <button @click="closeImagePreview" class="absolute top-2 right-2 bg-gray-300 hover:bg-gray-400 dark:bg-slate-700 dark:hover:bg-slate-600 text-black dark:text-white rounded-full w-8 h-8 flex items-center justify-center">
+          ✕
+        </button>
+        <img :src="selectedImage" alt="Preview" class="max-w-full max-h-96 rounded-lg" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -88,6 +113,7 @@ import { onMounted, ref, reactive } from 'vue';
 
 const store = useAppStore();
 const showForm = ref(false);
+const imagePreview = ref(null);
 const form = reactive({
   name: '',
   sku: '',
@@ -98,6 +124,7 @@ const form = reactive({
 });
 
 const editingId = ref(null);
+const selectedImage = ref(null);
 
 const startEdit = (product) => {
   editingId.value = product.id;
@@ -107,6 +134,7 @@ const startEdit = (product) => {
   form.quantity = product.quantity;
   form.image = null;
   form.imageName = product.image || '';
+  imagePreview.value = null;
   showForm.value = true;
 };
 
@@ -118,6 +146,7 @@ const cancelEdit = () => {
   form.quantity = 0;
   form.image = null;
   form.imageName = '';
+  imagePreview.value = null;
   showForm.value = false;
 };
 
@@ -129,6 +158,15 @@ const onImageChange = (event) => {
   const file = event.target.files[0] || null;
   form.image = file;
   form.imageName = file ? file.name : form.imageName;
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      imagePreview.value = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    imagePreview.value = null;
+  }
 };
 
 const submitProduct = async () => {
@@ -159,6 +197,20 @@ const confirmDelete = async (product) => {
     await store.deleteProduct(product.id);
   } catch (err) {
     console.error('Failed to delete product:', err);
+  }
+};
+
+const openImagePreview = (imagePath) => {
+  selectedImage.value = imagePath;
+};
+
+const closeImagePreview = () => {
+  selectedImage.value = null;
+};
+
+const openFormImagePreview = () => {
+  if (imagePreview.value) {
+    selectedImage.value = imagePreview.value;
   }
 };
 </script>

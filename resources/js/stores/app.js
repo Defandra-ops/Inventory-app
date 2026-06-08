@@ -10,9 +10,9 @@ export const useAppStore = defineStore('app', () => {
   const loading = ref(false);
   const error = ref(null);
 
-  // Fetch all products
-  const fetchProducts = async () => {
-    loading.value = true;
+
+  const fetchProducts = async (silent = false) => {
+    if (!silent) loading.value = true;
     try {
       const response = await axios.get(`${API_URL}/products`);
       products.value = response.data;
@@ -20,13 +20,13 @@ export const useAppStore = defineStore('app', () => {
     } catch (err) {
       error.value = err.message;
     } finally {
-      loading.value = false;
+      if (!silent) loading.value = false;
     }
   };
 
-  // Fetch all accounts
-  const fetchAccounts = async () => {
-    loading.value = true;
+
+  const fetchAccounts = async (silent = false) => {
+    if (!silent) loading.value = true;
     try {
       const response = await axios.get(`${API_URL}/accounts`);
       accounts.value = response.data;
@@ -34,7 +34,24 @@ export const useAppStore = defineStore('app', () => {
     } catch (err) {
       error.value = err.message;
     } finally {
-      loading.value = false;
+      if (!silent) loading.value = false;
+    }
+  };
+
+  const dashboardChart = ref({ labels: null, sales: [] });
+
+  const fetchDashboard = async (silent = false) => {
+    if (!silent) loading.value = true;
+    try {
+      const response = await axios.get(`${API_URL}/dashboard`);
+      products.value = response.data.products;
+      accounts.value = response.data.accounts;
+      dashboardChart.value = response.data.chartData;
+      error.value = null;
+    } catch (err) {
+      error.value = err.message;
+    } finally {
+      if (!silent) loading.value = false;
     }
   };
 
@@ -51,7 +68,6 @@ export const useAppStore = defineStore('app', () => {
     }
   };
 
-  // Update product
   const updateProduct = async (id, data) => {
     try {
       const response = await axios.put(`${API_URL}/products/${id}`, data);
@@ -66,7 +82,7 @@ export const useAppStore = defineStore('app', () => {
     }
   };
 
-  // Delete product
+
   const deleteProduct = async (id) => {
     try {
       await axios.delete(`${API_URL}/products/${id}`);
@@ -79,7 +95,7 @@ export const useAppStore = defineStore('app', () => {
     }
   };
 
-  // Create account
+
   const createAccount = async (data) => {
     try {
       const response = await axios.post(`${API_URL}/accounts`, data);
@@ -92,7 +108,7 @@ export const useAppStore = defineStore('app', () => {
     }
   };
 
-  // Add transaction
+
   const addTransaction = async (accountId, data) => {
     try {
       const response = await axios.post(`${API_URL}/accounts/${accountId}/transactions`, data);
@@ -109,10 +125,12 @@ export const useAppStore = defineStore('app', () => {
   return {
     products,
     accounts,
+    dashboardChart,
     loading,
     error,
     fetchProducts,
     fetchAccounts,
+    fetchDashboard,
     createProduct,
     updateProduct,
     deleteProduct,

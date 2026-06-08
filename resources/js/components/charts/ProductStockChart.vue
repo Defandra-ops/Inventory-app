@@ -7,7 +7,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import { Bar } from 'vue-chartjs';
 import { useAppStore } from '../../../js/stores/app';
@@ -61,34 +61,52 @@ const chartOptions = ref({
 });
 
 const fetchData = async () => {
-  if (!store.products.length) await store.fetchProducts();
+  try {
+    if (!store.products.length) await store.fetchProducts();
 
-  const labels = store.products.map((p) =>
-    p.name.length > 20 ? p.name.slice(0, 20) + '...' : p.name
-  );
+    const labels = store.products.map((p) =>
+      p.name.length > 20 ? p.name.slice(0, 20) + '...' : p.name
+    );
 
-  const data = store.products.map((p) => Number(p.quantity || 0));
-  const backgroundColor = store.products.map((_, index) =>
-    colorPalette[index % colorPalette.length].replace(/0\.85\)$/, '0.25)')
-  );
-  const borderColor = store.products.map((_, index) => colorPalette[index % colorPalette.length]);
+    const data = store.products.map((p) => Number(p.quantity || 0));
+    const backgroundColor = store.products.map((_, index) =>
+      colorPalette[index % colorPalette.length].replace(/0\.85\)$/, '0.25)')
+    );
+    const borderColor = store.products.map((_, index) => colorPalette[index % colorPalette.length]);
 
-  chartData.value = {
-    labels,
-    datasets: [
-      {
-        label: 'Stock',
-        data,
-        backgroundColor,
-        borderColor,
-        borderWidth: 1,
-        borderRadius: 6,
-        barThickness: 30,
-        maxBarThickness: 30
-      }
-    ]
-  };
+    chartData.value = {
+      labels,
+      datasets: [
+        {
+          label: 'Stock',
+          data,
+          backgroundColor,
+          borderColor,
+          borderWidth: 1,
+          borderRadius: 6,
+          barThickness: 30,
+          maxBarThickness: 30
+        }
+      ]
+    };
+  } catch (error) {
+    console.error('Failed to fetch product stock data:', error);
+  }
 };
 
-onMounted(fetchData);
+const updateChart = async () => {
+  await fetchData();
+};
+
+onMounted(updateChart);
+
+watch(
+  () => store.products,
+  () => {
+    if (store.products.length) {
+      fetchData();
+    }
+  },
+  { deep: true }
+);
 </script>
