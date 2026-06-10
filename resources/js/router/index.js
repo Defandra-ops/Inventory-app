@@ -7,6 +7,7 @@ import Invoices from '../components/pages/Invoices.vue';
 import Cards from '../components/pages/Cards.vue';
 import Transactions from '../components/pages/Transactions.vue';
 import Charts from '../components/pages/Charts.vue';
+import Reports from '../components/pages/Reports.vue';
 import Settings from '../components/pages/Settings.vue';
 
 const routes = [
@@ -17,6 +18,7 @@ const routes = [
   { path: '/cards', component: Cards, name: 'cards' },
   { path: '/transactions', component: Transactions, name: 'transactions' },
   { path: '/charts', component: Charts, name: 'charts' },
+  { path: '/reports', component: Reports, name: 'reports' },
   { path: '/settings', component: Settings, name: 'settings' },
   { path: '/inventory', component: Products, name: 'inventory' },
   { path: '/products', component: Products },

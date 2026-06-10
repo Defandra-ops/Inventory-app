@@ -16,6 +16,8 @@ Route::prefix('api')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'dashboard']);
     Route::get('dashboard/stats', [DashboardController::class, 'stats']);
     Route::get('dashboard/transactions', [DashboardController::class, 'transactions']);
+    Route::get('dashboard/reports', [DashboardController::class, 'reports']);
+    Route::get('dashboard/reports/export', [DashboardController::class, 'exportReports']);
 });
 
 

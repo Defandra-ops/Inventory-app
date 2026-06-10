@@ -128,6 +128,14 @@
             <span>Charts</span>
           </router-link>
           <router-link
+            to="/reports"
+            :class="navLinkClass"
+            :active-class="activeLinkClass"
+          >
+            <i class="fa-solid fa-file-lines"></i>
+            <span>Reports</span>
+          </router-link>
+          <router-link
             to="/settings"
             :class="navLinkClass"
             :active-class="activeLinkClass"
