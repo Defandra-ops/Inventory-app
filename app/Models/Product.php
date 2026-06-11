@@ -15,6 +15,7 @@ class Product extends Model
         'price',
         'quantity',
         'image',
+        'notes',
     ];
 
     public function inventories()

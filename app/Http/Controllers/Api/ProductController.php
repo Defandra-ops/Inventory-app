@@ -27,6 +27,7 @@ class ProductController extends Controller
             'price' => 'required|numeric',
             'quantity' => 'required|integer',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
+            'notes' => 'nullable|string',
         ]);
 
         if ($request->hasFile('image')) {
@@ -47,6 +48,7 @@ class ProductController extends Controller
             'price' => 'sometimes|numeric',
             'quantity' => 'sometimes|integer',
             'image' => 'sometimes|nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
+            'notes' => 'sometimes|nullable|string',
         ]);
 
         if ($request->hasFile('image')) {

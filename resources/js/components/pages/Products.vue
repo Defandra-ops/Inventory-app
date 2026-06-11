@@ -1,5 +1,16 @@
 <template>
   <div>
+    <transition name="fade">
+      <div v-if="notification.visible" :class="['fixed top-6 right-6 z-50 max-w-sm rounded-3xl px-4 py-3 shadow-xl', notification.type === 'success' ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white']">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">{{ notification.message }}</p>
+          </div>
+          <button @click="notification.visible = false" class="text-white opacity-80 hover:opacity-100">✕</button>
+        </div>
+      </div>
+    </transition>
+
     <div class="flex justify-between items-center mb-6">
       <h2 class="text-3xl font-bold ">Warehouse Inventory</h2>
       <button @click="showForm = !showForm" class="bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 text-white px-4 py-2 rounded">
@@ -37,6 +48,10 @@
           </div>
           <p v-if="form.imageName" class="mt-2 text-xs text-slate-500 dark:text-slate-400">File: {{ form.imageName }}</p>
         </div>
+        <div>
+          <label class="block text-sm font-semibold">Notes</label>
+          <textarea v-model="form.notes" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 resize-none" rows="3" placeholder="Add notes about this product..."></textarea>
+        </div>
         <div class="flex gap-2">
           <button type="submit" class="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-4 py-2 rounded">{{ editingId ? 'Update' : 'Save' }}</button>
           <button type="button" @click="cancelEdit" class="bg-slate-300 hover:bg-slate-400 dark:bg-gray-600 dark:hover:bg-gray-500 text-slate-900 dark:text-white px-4 py-2 rounded">Cancel</button>
@@ -57,6 +72,8 @@
           <th class="px-6 py-3 text-left text-sm font-semibold">Image</th>
           <th class="px-6 py-3 text-left text-sm font-semibold">Price</th>
           <th class="px-6 py-3 text-left text-sm font-semibold">Quantity</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold">Notes</th>
+          <th class="px-6 py-3 text-right text-sm font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -74,11 +91,17 @@
               <span v-else>-</span>
             </td>
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">${{ product.price }}</td>
-            <td class="px-6 py-3 text-sm text-slate-900 dark:text-white flex items-center justify-between">
-              <div>
-                <span class="font-medium">{{ product.quantity }}</span>
+            <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">
+              <span class="font-medium">{{ product.quantity }}</span>
+            </td>
+            <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">
+              <div class="max-w-xs">
+                <p v-if="product.notes" class="text-slate-700 dark:text-slate-300 truncate" :title="product.notes">{{ product.notes }}</p>
+                <p v-else class="text-slate-400 italic">-</p>
               </div>
-              <div class="flex items-center gap-2">
+            </td>
+            <td class="px-6 py-3 text-sm text-right text-slate-900 dark:text-white">
+              <div class="inline-flex items-center gap-2">
                 <button @click.prevent="startEdit(product)" title="Edit" class="text-sky-600 hover:text-sky-800">
                   <i class="fa-solid fa-pen-to-square"></i>
                 </button>
@@ -114,6 +137,13 @@ import { onMounted, ref, reactive } from 'vue';
 const store = useAppStore();
 const showForm = ref(false);
 const imagePreview = ref(null);
+const notification = reactive({
+  message: '',
+  type: 'success',
+  visible: false,
+});
+let notificationTimer = null;
+
 const form = reactive({
   name: '',
   sku: '',
@@ -121,10 +151,21 @@ const form = reactive({
   quantity: 0,
   image: null,
   imageName: '',
+  notes: '',
 });
 
 const editingId = ref(null);
 const selectedImage = ref(null);
+
+const showNotification = (message, type = 'success') => {
+  notification.message = message;
+  notification.type = type;
+  notification.visible = true;
+  if (notificationTimer) clearTimeout(notificationTimer);
+  notificationTimer = setTimeout(() => {
+    notification.visible = false;
+  }, 3000);
+};
 
 const startEdit = (product) => {
   editingId.value = product.id;
@@ -134,6 +175,7 @@ const startEdit = (product) => {
   form.quantity = product.quantity;
   form.image = null;
   form.imageName = product.image || '';
+  form.notes = product.notes || '';
   imagePreview.value = null;
   showForm.value = true;
 };
@@ -146,6 +188,7 @@ const cancelEdit = () => {
   form.quantity = 0;
   form.image = null;
   form.imageName = '';
+  form.notes = '';
   imagePreview.value = null;
   showForm.value = false;
 };
@@ -176,18 +219,22 @@ const submitProduct = async () => {
     payload.append('sku', form.sku);
     payload.append('price', form.price);
     payload.append('quantity', form.quantity);
+    payload.append('notes', form.notes);
     if (form.image) {
       payload.append('image', form.image);
     }
 
     if (editingId.value) {
       await store.updateProduct(editingId.value, payload);
+      showNotification('Product updated successfully.');
     } else {
       await store.createProduct(payload);
+      showNotification('Product added successfully.');
     }
     cancelEdit();
   } catch (err) {
     console.error('Failed to save product:', err);
+    showNotification('Failed to save product. Please try again.', 'error');
   }
 };
 
@@ -195,8 +242,10 @@ const confirmDelete = async (product) => {
   if (!confirm(`Delete product "${product.name}"? This action cannot be undone.`)) return;
   try {
     await store.deleteProduct(product.id);
+    showNotification('Product deleted successfully.');
   } catch (err) {
     console.error('Failed to delete product:', err);
+    showNotification('Failed to delete product. Please try again.', 'error');
   }
 };
 

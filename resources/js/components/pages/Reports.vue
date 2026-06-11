@@ -181,7 +181,6 @@
           </div>
 
           <div class="space-y-4">
-            <!-- This Month's Data -->
             <div class="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/10 dark:to-orange-800/10 p-4 rounded-2xl">
               <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3">This Month</p>
               <div class="grid grid-cols-2 gap-4">
@@ -222,8 +221,6 @@
                 </ul>
               </div>
             </div>
-
-            <!-- Last Month vs This Month Comparison -->
             <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 rounded-2xl">
               <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3">Last Month vs This Month</p>
               <div class="space-y-2">
@@ -245,7 +242,6 @@
         </div>
       </div>
 
-      <!-- Summary Table -->
       <div class="card-surface p-6 rounded-3xl shadow-lg">
         <h3 class="text-lg font-semibold mb-4">Summary Comparison</h3>
         <div class="overflow-x-auto">
@@ -276,7 +272,6 @@
                 </td>
               </tr>
 
-              <!-- Weekly -->
               <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/50">
                 <td class="py-3 px-4 font-semibold">This Week</td>
                 <td class="text-right py-3 px-4 text-green-600 dark:text-green-400">+{{ reports.weekly.thisWeek.added }}</td>
@@ -292,7 +287,6 @@
                 </td>
               </tr>
 
-              <!-- Monthly -->
               <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                 <td class="py-3 px-4 font-semibold">This Month</td>
                 <td class="text-right py-3 px-4 text-green-600 dark:text-green-400">+{{ reports.monthly.thisMonth.added }}</td>

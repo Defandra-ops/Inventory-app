@@ -70,8 +70,15 @@ export const useAppStore = defineStore('app', () => {
 
   const updateProduct = async (id, data) => {
     try {
-      const response = await axios.put(`${API_URL}/products/${id}`, data);
-      // update local list
+      let response;
+
+      if (data instanceof FormData) {
+        data.append('_method', 'PUT');
+        response = await axios.post(`${API_URL}/products/${id}`, data);
+      } else {
+        response = await axios.put(`${API_URL}/products/${id}`, data);
+      }
+
       const idx = products.value.findIndex((p) => p.id === id);
       if (idx !== -1) products.value[idx] = response.data;
       error.value = null;
