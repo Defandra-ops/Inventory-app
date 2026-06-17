@@ -6,6 +6,7 @@ const API_URL = '/api';
 
 export const useAppStore = defineStore('app', () => {
   const products = ref([]);
+  const users = ref([]);
   const accounts = ref([]);
   const loading = ref(false);
   const error = ref(null);
@@ -30,6 +31,19 @@ export const useAppStore = defineStore('app', () => {
     try {
       const response = await axios.get(`${API_URL}/accounts`);
       accounts.value = response.data;
+      error.value = null;
+    } catch (err) {
+      error.value = err.message;
+    } finally {
+      if (!silent) loading.value = false;
+    }
+  };
+
+  const fetchUsers = async (silent = false) => {
+    if (!silent) loading.value = true;
+    try {
+      const response = await axios.get(`${API_URL}/users`);
+      users.value = response.data;
       error.value = null;
     } catch (err) {
       error.value = err.message;
@@ -115,6 +129,55 @@ export const useAppStore = defineStore('app', () => {
     }
   };
 
+  // Users
+  const createUser = async (data) => {
+    try {
+      let response;
+      if (data instanceof FormData) {
+        response = await axios.post(`${API_URL}/users`, data);
+      } else {
+        response = await axios.post(`${API_URL}/users`, data);
+      }
+      users.value.push(response.data);
+      error.value = null;
+      return response.data;
+    } catch (err) {
+      error.value = err.message;
+      throw err;
+    }
+  };
+
+  const updateUser = async (id, data) => {
+    try {
+      let response;
+      if (data instanceof FormData) {
+        data.append('_method', 'PUT');
+        response = await axios.post(`${API_URL}/users/${id}`, data);
+      } else {
+        response = await axios.put(`${API_URL}/users/${id}`, data);
+      }
+      const idx = users.value.findIndex((u) => u.id === id);
+      if (idx !== -1) users.value[idx] = response.data;
+      error.value = null;
+      return response.data;
+    } catch (err) {
+      error.value = err.message;
+      throw err;
+    }
+  };
+
+  const deleteUser = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/users/${id}`);
+      users.value = users.value.filter((u) => u.id !== id);
+      error.value = null;
+      return true;
+    } catch (err) {
+      error.value = err.message;
+      throw err;
+    }
+  };
+
 
   const addTransaction = async (accountId, data) => {
     try {
@@ -131,17 +194,22 @@ export const useAppStore = defineStore('app', () => {
 
   return {
     products,
+    users,
     accounts,
     dashboardChart,
     loading,
     error,
     fetchProducts,
     fetchAccounts,
+    fetchUsers,
     fetchDashboard,
     createProduct,
     updateProduct,
     deleteProduct,
     createAccount,
     addTransaction,
+    createUser,
+    updateUser,
+    deleteUser,
   };
 });

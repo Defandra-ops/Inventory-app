@@ -7,8 +7,23 @@
           <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Track product additions and removals across different time periods.</p>
         </div>
         <div class="flex gap-3">
-          <button @click="downloadCsv" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Download Excel</button>
-          <button @click="downloadPdf" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Download PDF</button>
+          <button @click="downloadCsv" type="button" class="rounded-full border px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 inline-flex items-center gap-2" style="background-color:#16a34a !important;border-color:#15803d !important;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4">
+              <path d="M6 2H14L18 6V22H6V2Z" fill="white"/>
+              <path d="M14 2V6H18" fill="#059669"/>
+              <path d="M8 16H10L11.5 12.75L13 16H15L12.25 10L15 6H13L11.5 9.25L10 6H8L10.75 10L8 16Z" fill="white"/>
+            </svg>
+            Download Excel
+          </button>
+          <button @click="downloadPdf" type="button" class="rounded-full border px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-600 inline-flex items-center gap-2" style="background-color:#ef4444 !important;border-color:#dc2626 !important;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4">
+              <path d="M6 2H14L18 6V22H6V2Z" fill="white"/>
+              <path d="M14 2V6H18" fill="#dc2626"/>
+              <path d="M8 16H16V18H8V16Z" fill="white"/>
+              <path d="M8 6H12V12H8V6Z" fill="#f87171"/>
+            </svg>
+            Download PDF
+          </button>
         </div>
       </div>
     </div>
@@ -23,7 +38,6 @@
 
     <div v-else class="space-y-6">
       <div id="reports-export" class="sr-only"></div>
-      <!-- Daily Report -->
       <div class="grid gap-6 lg:grid-cols-3">
         <div class="card-surface p-6 rounded-3xl shadow-lg">
           <div class="flex items-center justify-between mb-4">
@@ -34,7 +48,6 @@
           </div>
 
           <div class="space-y-4">
-            <!-- Today's Data -->
             <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/10 dark:to-blue-800/10 p-4 rounded-2xl">
               <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3">Today</p>
               <div class="grid grid-cols-2 gap-4">
@@ -77,7 +90,6 @@
               </div>
             </div>
 
-            <!-- Yesterday's Data & Comparison -->
             <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 rounded-2xl">
               <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3">Yesterday vs Today</p>
               <div class="space-y-2">
@@ -98,7 +110,6 @@
           </div>
         </div>
 
-        <!-- Weekly Report -->
         <div class="card-surface p-6 rounded-3xl shadow-lg">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold">Weekly Report</h3>
@@ -108,7 +119,6 @@
           </div>
 
           <div class="space-y-4">
-            <!-- This Week's Data -->
             <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/10 dark:to-purple-800/10 p-4 rounded-2xl">
               <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3">This Week</p>
               <div class="grid grid-cols-2 gap-4">
@@ -150,7 +160,6 @@
               </div>
             </div>
 
-            <!-- Last Week vs This Week Comparison -->
             <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 rounded-2xl">
               <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3">Last Week vs This Week</p>
               <div class="space-y-2">
@@ -356,14 +365,12 @@ export default {
       }
     },
     downloadCsv() {
-      // open export endpoint which returns CSV (Excel-compatible)
       window.location.href = '/api/dashboard/reports/export';
     },
     downloadPdf() {
       try {
         let html = `<h1>Inventory Reports - ${new Date().toLocaleDateString()}</h1>`;
 
-        // Daily summary
         html += `<h2>Daily</h2>`;
         html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px;text-align:left">Metric</th><th style="border:1px solid #ddd;padding:8px;text-align:left">Value</th></tr>`;
         html += `<tr><td style="border:1px solid #ddd;padding:8px">Added</td><td style="border:1px solid #ddd;padding:8px">${this.reports.daily.today.added}</td></tr>`;
@@ -373,7 +380,6 @@ export default {
         html += `<tr><td style="border:1px solid #ddd;padding:8px">Total Stock</td><td style="border:1px solid #ddd;padding:8px">${this.reports.daily.today.totalStock ?? ''}</td></tr>`;
         html += `</table>`;
 
-        // Daily items added
         html += `<h3>Items Added (Today)</h3>`;
         if (this.reports.daily.today.itemsAdded && this.reports.daily.today.itemsAdded.length) {
           html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px">Product</th><th style="border:1px solid #ddd;padding:8px">SKU</th><th style="border:1px solid #ddd;padding:8px">Qty</th></tr>`;
@@ -397,7 +403,6 @@ export default {
           html += `<p>No items removed today</p>`;
         }
 
-        // Weekly summary
         html += `<h2>This Week</h2>`;
         html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px;text-align:left">Metric</th><th style="border:1px solid #ddd;padding:8px;text-align:left">Value</th></tr>`;
         html += `<tr><td style="border:1px solid #ddd;padding:8px">Added</td><td style="border:1px solid #ddd;padding:8px">${this.reports.weekly.thisWeek.added}</td></tr>`;
@@ -407,7 +412,6 @@ export default {
         html += `<tr><td style="border:1px solid #ddd;padding:8px">Total Stock</td><td style="border:1px solid #ddd;padding:8px">${this.reports.weekly.thisWeek.totalStock ?? ''}</td></tr>`;
         html += `</table>`;
 
-        // Weekly items added
         html += `<h3>Items Added (This Week)</h3>`;
         if (this.reports.weekly.thisWeek.itemsAdded && this.reports.weekly.thisWeek.itemsAdded.length) {
           html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px">Product</th><th style="border:1px solid #ddd;padding:8px">SKU</th><th style="border:1px solid #ddd;padding:8px">Qty</th></tr>`;
@@ -419,7 +423,6 @@ export default {
           html += `<p>No items added this week</p>`;
         }
 
-        // Weekly items removed
         html += `<h3>Items Removed (This Week)</h3>`;
         if (this.reports.weekly.thisWeek.itemsRemoved && this.reports.weekly.thisWeek.itemsRemoved.length) {
           html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px">Product</th><th style="border:1px solid #ddd;padding:8px">SKU</th><th style="border:1px solid #ddd;padding:8px">Qty</th></tr>`;
@@ -430,8 +433,6 @@ export default {
         } else {
           html += `<p>No items removed this week</p>`;
         }
-
-        // Monthly summary
         html += `<h2>This Month</h2>`;
         html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px;text-align:left">Metric</th><th style="border:1px solid #ddd;padding:8px;text-align:left">Value</th></tr>`;
         html += `<tr><td style="border:1px solid #ddd;padding:8px">Added</td><td style="border:1px solid #ddd;padding:8px">${this.reports.monthly.thisMonth.added}</td></tr>`;
@@ -441,7 +442,6 @@ export default {
         html += `<tr><td style="border:1px solid #ddd;padding:8px">Total Stock</td><td style="border:1px solid #ddd;padding:8px">${this.reports.monthly.thisMonth.totalStock ?? ''}</td></tr>`;
         html += `</table>`;
 
-        // Monthly items added
         html += `<h3>Items Added (This Month)</h3>`;
         if (this.reports.monthly.thisMonth.itemsAdded && this.reports.monthly.thisMonth.itemsAdded.length) {
           html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px">Product</th><th style="border:1px solid #ddd;padding:8px">SKU</th><th style="border:1px solid #ddd;padding:8px">Qty</th></tr>`;
@@ -453,7 +453,6 @@ export default {
           html += `<p>No items added this month</p>`;
         }
 
-        // Monthly items removed
         html += `<h3>Items Removed (This Month)</h3>`;
         if (this.reports.monthly.thisMonth.itemsRemoved && this.reports.monthly.thisMonth.itemsRemoved.length) {
           html += `<table style="border-collapse:collapse;width:100%;border:1px solid #ddd;margin-bottom:8px;"><tr><th style="border:1px solid #ddd;padding:8px">Product</th><th style="border:1px solid #ddd;padding:8px">SKU</th><th style="border:1px solid #ddd;padding:8px">Qty</th></tr>`;

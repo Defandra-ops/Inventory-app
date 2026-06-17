@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\PermissionController;
 
 Route::get('/', function () {
     return view('app');
@@ -11,7 +13,10 @@ Route::get('/', function () {
 
 Route::prefix('api')->group(function () {
     Route::apiResource('products', ProductController::class);
+    Route::apiResource('users', \App\Http\Controllers\Api\UserController::class);
     Route::apiResource('accounts', AccountController::class);
+    Route::apiResource('roles', RoleController::class);
+    Route::apiResource('permissions', PermissionController::class);
     Route::post('accounts/{account}/transactions', [AccountController::class, 'transact']);
     Route::get('dashboard', [DashboardController::class, 'dashboard']);
     Route::get('dashboard/stats', [DashboardController::class, 'stats']);

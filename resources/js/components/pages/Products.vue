@@ -30,6 +30,17 @@
           <input v-model="form.sku" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800" />
         </div>
         <div>
+          <label class="block text-sm font-semibold">Category</label>
+          <select v-model="form.category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800">
+            <option value="">Select category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Services">Services</option>
+            <option value="Supplies">Supplies</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-sm font-semibold ">Price</label>
           <input v-model.number="form.price" type="number" step="0.01" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800" required />
         </div>
@@ -40,10 +51,13 @@
         <div>
           <label class="block text-sm font-semibold">Image</label>
           <div class="flex gap-2 items-center">
-            <input @change="onImageChange" type="file" accept="image/*" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 dark:border-slate-600" />
+            <input ref="fileInput" @change="onImageChange" type="file" accept="image/*" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 dark:border-slate-600" />
             <button v-if="imagePreview || form.imageName" type="button" @click="openFormImagePreview" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded whitespace-nowrap flex items-center gap-2">
               <i class="fa-solid fa-image"></i>
               Preview
+            </button>
+            <button type="button" @click="triggerFileSelect" class="bg-slate-200 hover:bg-slate-300 text-slate-900 px-3 py-2 rounded whitespace-nowrap">
+              Change
             </button>
           </div>
           <p v-if="form.imageName" class="mt-2 text-xs text-slate-500 dark:text-slate-400">File: {{ form.imageName }}</p>
@@ -69,17 +83,19 @@
           <tr>
             <th class="px-6 py-3 text-left text-sm font-semibold">Name</th>
             <th class="px-6 py-3 text-left text-sm font-semibold">SKU</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold">Image</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold">Price</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold">Quantity</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold">Notes</th>
-          <th class="px-6 py-3 text-right text-sm font-semibold">Actions</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold">Category</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold">Image</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold">Price</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold">Quantity</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold">Notes</th>
+            <th class="px-6 py-3 text-right text-sm font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="product in store.products" :key="product.id" class="border-t bg-white dark:bg-slate-900 even:bg-slate-50 dark:even:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">{{ product.name }}</td>
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">{{ product.sku || '-' }}</td>
+            <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">{{ product.category || '-' }}</td>
             <td class="px-6 py-3 text-sm text-slate-900 dark:text-white">
               <button v-if="product.image" 
                    type="button"
@@ -117,8 +133,7 @@
     <div v-else class="card-surface text-slate-900 dark:text-white p-6 rounded-3xl shadow-lg text-center">
       No products yet. Add one to get started!
     </div>
-
-    <!-- Image Preview Modal -->
+    
     <div v-if="selectedImage" @click="closeImagePreview" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
       <div @click.stop class="relative bg-white dark:bg-slate-900 rounded-lg shadow-2xl max-w-2xl max-h-96">
         <button @click="closeImagePreview" class="absolute top-2 right-2 bg-gray-300 hover:bg-gray-400 dark:bg-slate-700 dark:hover:bg-slate-600 text-black dark:text-white rounded-full w-8 h-8 flex items-center justify-center">
@@ -147,6 +162,7 @@ let notificationTimer = null;
 const form = reactive({
   name: '',
   sku: '',
+  category: '',
   price: 0,
   quantity: 0,
   image: null,
@@ -171,12 +187,13 @@ const startEdit = (product) => {
   editingId.value = product.id;
   form.name = product.name;
   form.sku = product.sku || '';
+  form.category = product.category || '';
   form.price = product.price;
   form.quantity = product.quantity;
   form.image = null;
   form.imageName = product.image || '';
   form.notes = product.notes || '';
-  imagePreview.value = null;
+  imagePreview.value = product.image ? `/storage/products/${product.image}` : null;
   showForm.value = true;
 };
 
@@ -184,6 +201,7 @@ const cancelEdit = () => {
   editingId.value = null;
   form.name = '';
   form.sku = '';
+  form.category = '';
   form.price = 0;
   form.quantity = 0;
   form.image = null;
@@ -212,11 +230,18 @@ const onImageChange = (event) => {
   }
 };
 
+const fileInput = ref(null);
+
+const triggerFileSelect = () => {
+  if (fileInput.value) fileInput.value.click();
+};
+
 const submitProduct = async () => {
   try {
     const payload = new FormData();
     payload.append('name', form.name);
     payload.append('sku', form.sku);
+    payload.append('category', form.category);
     payload.append('price', form.price);
     payload.append('quantity', form.quantity);
     payload.append('notes', form.notes);
@@ -260,6 +285,10 @@ const closeImagePreview = () => {
 const openFormImagePreview = () => {
   if (imagePreview.value) {
     selectedImage.value = imagePreview.value;
+    return;
+  }
+  if (form.imageName) {
+    selectedImage.value = `/storage/products/${form.imageName}`;
   }
 };
 </script>

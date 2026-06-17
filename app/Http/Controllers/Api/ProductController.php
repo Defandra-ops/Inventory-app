@@ -24,6 +24,7 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => 'required|string',
             'sku' => 'nullable|string',
+            'category' => 'nullable|string',
             'price' => 'required|numeric',
             'quantity' => 'required|integer',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
@@ -45,6 +46,7 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => 'sometimes|string',
             'sku' => 'sometimes|nullable|string',
+            'category' => 'sometimes|nullable|string',
             'price' => 'sometimes|numeric',
             'quantity' => 'sometimes|integer',
             'image' => 'sometimes|nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
